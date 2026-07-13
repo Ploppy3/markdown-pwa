@@ -116,3 +116,44 @@ main {
 .open-file-btn:hover {
   opacity: 0.85;
 }
+
+/* ── Grant-access bar (pinned to bottom, content centered) ── */
+.grant-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  padding: 12px 16px;
+  background: var(--surface);
+  color: var(--text);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -2px 14px rgba(0, 0, 0, 0.2);
+  font-size: 0.9rem;
+  text-align: center;
+  z-index: 1000;
+}
+
+.grant-banner .msg {
+  color: var(--text-secondary);
+}
+
+.grant-banner .grant {
+  font-family: inherit;
+  cursor: pointer;
+  padding: 6px 14px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius);
+  white-space: nowrap;
+}
+
+.grant-banner .grant:hover {
+  opacity: 0.85;
+}

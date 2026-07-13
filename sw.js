@@ -1,5 +1,5 @@
-const CACHE_NAME = 'markdown-pwa-v2';
-const CDN_CACHE = 'markdown-pwa-cdn-v2';
+const CACHE_NAME = 'markdown-pwa-v3';
+const CDN_CACHE = 'markdown-pwa-cdn-v3';
 
 const ASSETS = [
   './',

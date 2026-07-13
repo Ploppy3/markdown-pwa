@@ -1,5 +1,5 @@
-const CACHE_NAME = 'markdown-pwa-v1';
-const CDN_CACHE = 'markdown-pwa-cdn-v1';
+const CACHE_NAME = 'markdown-pwa-v2';
+const CDN_CACHE = 'markdown-pwa-cdn-v2';
 
 const ASSETS = [
   './',
@@ -13,7 +13,9 @@ const ASSETS = [
 
 const CDN_URLS = [
   'https://cdn.jsdelivr.net/npm/marked/marked.min.js',
-  'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js'
+  'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.8.1/github-markdown-light.css',
+  'https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.8.1/github-markdown-dark.css'
 ];
 
 // Install: cache local assets (CDN scripts are cached on first fetch)
@@ -42,8 +44,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // CDN scripts: network-first, fall back to cache
-  if (url.hostname === 'cdn.jsdelivr.net') {
+  // CDN scripts/styles: network-first, fall back to cache
+  if (url.hostname === 'cdn.jsdelivr.net' || url.hostname === 'cdnjs.cloudflare.com') {
     event.respondWith(
       fetch(event.request)
         .then((res) => {

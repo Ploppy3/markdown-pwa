@@ -7,20 +7,20 @@
   <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
   <meta name="description" content="A fast, offline-first Markdown PWA">
   <title>Markdown PWA</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.8.1/github-markdown-light.css" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.8.1/github-markdown-dark.css" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="css/style.css">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
   <main>
-    <div id="preview" class="preview-content"></div>
+    <div id="preview" class="preview-content markdown-body"></div>
   </main>
 
-  <footer>
-    <span id="status">Ready</span>
-  </footer>
+  <input type="file" id="filePicker" accept=".md,.markdown" hidden>
 
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>

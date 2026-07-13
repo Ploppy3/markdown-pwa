@@ -1,11 +1,11 @@
-/* ── Markdown PWA (preview-only) ────────────── */
+/* ── Markdown PWA ──────────────────────────── */
 
 const preview = document.getElementById('preview');
-const statusEl = document.getElementById('status');
-const STORAGE_KEY = 'markdown-pwa-content';
 
 let mermaidTimeout = null;
 let renderVersion = 0;
+let currentFileName = null;
+let currentMarkdown = null;
 
 // ── Init mermaid ────────────────────────────
 function initMermaid() {
@@ -16,7 +16,7 @@ initMermaid();
 
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
   initMermaid();
-  render(localStorage.getItem(STORAGE_KEY) || defaultContent);
+  currentMarkdown ? render(currentMarkdown) : showLanding();
 });
 
 // ── Markdown rendering ──────────────────────
@@ -37,8 +37,18 @@ async function renderMermaid(version) {
       const id = 'mermaid-' + Date.now() + '-' + i;
       const { svg } = await mermaid.render(id, content);
       if (version === renderVersion) {
+        const cleanSvg = svg
+            .replace(/\s*max-width\s*:\s*[^;"]+;?/gi, '')
+            .replace(/\bwidth\s*=\s*["']100%["']/gi, '');
         code.parentElement.outerHTML =
-          '<div class="mermaid-container">' + svg + '</div>';
+          '<div class="mermaid-container">' + cleanSvg + '</div>';
+        // Force SVG to render at its natural width so it overflows with scroll
+        requestAnimationFrame(() => {
+          const svgEl = preview.querySelector('#' + id);
+          if (svgEl && svgEl.viewBox?.baseVal) {
+            svgEl.style.width = svgEl.viewBox.baseVal.width + 'px';
+          }
+        });
       }
     } catch (e) {
       // leave code block as-is on render error
@@ -46,87 +56,76 @@ async function renderMermaid(version) {
   }
 }
 
-// ── Default content ─────────────────────────
-const defaultContent = `# Welcome to Markdown PWA 🚀
+// ── File loading ─────────────────────────────
+async function loadFile(file) {
+  const text = await file.text();
+  currentMarkdown = text;
+  render(text);
+  currentFileName = file.name;
+  document.title = file.name;
+}
 
-A **fast**, offline-first Markdown editor that works as a PWA.
+async function verifyPermission(fileHandle, withWrite) {
+  const opts = { mode: withWrite ? 'readwrite' : 'read' };
+  if ((await fileHandle.queryPermission(opts)) === 'granted') return true;
+  return (await fileHandle.requestPermission(opts)) === 'granted';
+}
 
-## Features
+// ── OS file launch (File Handling API) ──────
+if ('launchQueue' in window) {
+  launchQueue.setConsumer(async (launchParams) => {
+    if (launchParams.files.length > 0) {
+      const handle = launchParams.files[0];
+      if (await verifyPermission(handle, false)) {
+        const file = await handle.getFile();
+        await loadFile(file);
+      }
+    }
+  });
+}
 
-- Live preview as you type
-- Auto-saves to localStorage
-- Installable on any device
-- Works offline
-- Dark/Light theme
+// ── Drag-and-drop ───────────────────────────
+preview.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  preview.classList.add('drag-over');
+});
 
-## Syntax Guide
+preview.addEventListener('dragleave', () => {
+  preview.classList.remove('drag-over');
+});
 
-### Text
-**Bold**, *italic*, ~~strikethrough~~, \`inline code\`
+preview.addEventListener('drop', async (e) => {
+  e.preventDefault();
+  preview.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && (file.name.endsWith('.md') || file.name.endsWith('.markdown') || file.type === 'text/markdown')) {
+    await loadFile(file);
+  }
+});
 
-### Lists
-- Item one
-- Item two
-  - Nested item
+// ── Landing page ────────────────────────────
+function showLanding() {
+  preview.innerHTML = `
+    <div class="landing">
+      <h1>Markdown PWA</h1>
+      <p>Drop a <code>.md</code> file anywhere, or click below to browse.</p>
+      <button id="openFileBtn" class="open-file-btn">Open File</button>
+    </div>`;
+  document.getElementById('openFileBtn').addEventListener('click', () => {
+    document.getElementById('filePicker').click();
+  });
+}
 
-1. Ordered item
-2. Another one
-
-### Links & Images
-[OpenAI](https://openai.com)
-
-![Placeholder](https://placehold.co/600x200/1a1a2e/e94560?text=Markdown+PWA)
-
-### Code Blocks
-\`\`\`javascript
-console.log("Hello, world!");
-\`\`\`
-
-### Tables
-| Feature   | Status |
-|-----------|--------|
-| PWA       | ✅     |
-| Offline   | ✅     |
-| Mermaid   | ✅     |
-
-### Blockquotes
-> Markdown is awesome!
-
-### Mermaid Diagrams
-\`\`\`mermaid
-graph TD
-    A[Markdown] --> B[marked.js]
-    B --> C[HTML]
-    A --> D[Mermaid]
-    D --> E[SVG Diagram]
-    C --> F[Preview Pane]
-    E --> F
-\`\`\`
-
-### Sequence Diagram
-\`\`\`mermaid
-sequenceDiagram
-    User->>+Editor: types markdown
-    Editor->>+marked.js: parse text
-    marked.js-->>-Editor: HTML
-    Editor->>+Mermaid: render diagrams
-    Mermaid-->>-Editor: SVGs
-    Editor->>Preview: update view
-\`\`\`
-
----
-Start editing to see the magic happen ✨
-`;
+// ── File picker ─────────────────────────────
+document.getElementById('filePicker').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (file) await loadFile(file);
+});
 
 // ── Load & render ───────────────────────────
-const content = localStorage.getItem(STORAGE_KEY) || defaultContent;
-render(content);
+showLanding();
 
 // ── Service worker (production only) ────────
 if ('serviceWorker' in navigator && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
-  navigator.serviceWorker.register('sw.js').then(() => {
-    statusEl.textContent = 'Ready (offline-capable)';
-  }).catch(() => {
-    statusEl.textContent = 'Ready';
-  });
+  navigator.serviceWorker.register('sw.js');
 }

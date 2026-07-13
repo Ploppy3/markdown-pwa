@@ -5,6 +5,9 @@
   "description": "A fast, offline-first Markdown editor with Mermaid diagram support",
   "start_url": "./",
   "display": "standalone",
+  "launch_handler": {
+    "client_mode": ["navigate-new"]
+  },
   "scope": "./",
   "orientation": "any",
   "background_color": "#1a1a2e",
@@ -12,5 +15,14 @@
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "file_handlers": [
+    {
+      "action": "./",
+      "name": "Markdown file",
+      "accept": {
+        "text/markdown": [".md", ".markdown"]
+      }
+    }
   ]
 }

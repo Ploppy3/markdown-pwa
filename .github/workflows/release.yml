@@ -83,3 +83,47 @@ jobs:
             src-tauri/target/release/bundle/**/*.msi
             src-tauri/target/release/bundle/**/*.exe
           if-no-files-found: warn
+
+  # Publish/refresh the APT repository on GitHub Pages so installed .deb users
+  # auto-update via `apt upgrade`. Runs only for tagged releases.
+  apt-repo:
+    name: Publish APT repo
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download release .deb(s)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p debs
+          gh release download "${{ github.ref_name }}" \
+            --repo "$GITHUB_REPOSITORY" --pattern '*.deb' --dir debs
+
+      - name: Check out existing gh-pages (keeps older versions in the pool)
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+        continue-on-error: true
+
+      - name: Import repo signing key
+        run: |
+          echo "${{ secrets.APT_GPG_PRIVATE_KEY }}" | gpg --batch --import
+          echo "GPG_KEY_ID=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr:/{print $10; exit}')" >> "$GITHUB_ENV"
+
+      - name: Build APT repo
+        run: |
+          mkdir -p site
+          bash scripts/build-apt-repo.sh debs site
+          cp apt/markdown-viewer-archive-keyring.gpg site/markdown-viewer-archive-keyring.gpg
+          cp apt/index.html site/index.html
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          publish_branch: gh-pages

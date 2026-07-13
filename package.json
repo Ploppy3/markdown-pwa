@@ -4,7 +4,7 @@
   "private": true,
   "description": "A fast, offline-first Markdown editor PWA with Mermaid diagram support",
   "scripts": {
-    "dev": "browser-sync start --server --files '**/*' --port 3000 --no-open --no-notify"
+    "dev": "browser-sync start --server --files '**/*' --port 3000 --no-open --no-notify --no-ghost-mode"
   },
   "devDependencies": {
     "browser-sync": "^3.0.4"

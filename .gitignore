@@ -1,2 +1,6 @@
 node_modules/
 .playwright-cli/
+
+# Tauri / Rust
+/src-tauri/target/
+/src-tauri/gen/

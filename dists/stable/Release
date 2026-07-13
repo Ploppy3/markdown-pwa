@@ -1,0 +1,23 @@
+Architectures: amd64
+Codename: stable
+Components: main
+Date: Mon, 13 Jul 2026 14:12:16 +0000
+Label: Markdown Viewer
+Origin: Markdown Viewer
+Suite: stable
+MD5Sum:
+ 5a6f83dcf66d9f902d1d2dea6506bd76              154 Release
+ 59121e2a7e198f269db4f78330592f6d              462 main/binary-amd64/Packages
+ d9d6d40de69952acfd1aa734792ac1f0              364 main/binary-amd64/Packages.gz
+SHA1:
+ 09b1ba89e19efc1ebfe51059c0ced309ab86e676              154 Release
+ 4683b83b03fb15a8564f24e540bb59a59772b22e              462 main/binary-amd64/Packages
+ c398e524405d4453d70262f030a991216f7461a6              364 main/binary-amd64/Packages.gz
+SHA256:
+ dc27fcd9ec0f3b363da0c6e7dbab17d3350b1c795410b3ab3a0cbcc1511ee47a              154 Release
+ ab5d3f1d470ca77146e773ecbe2f102a7041c824c91ebabd39d3e90146fbc252              462 main/binary-amd64/Packages
+ f352b7b113d4723f5b7005347346b987c1db99cf5e4c927fcd0683eea8cfd23a              364 main/binary-amd64/Packages.gz
+SHA512:
+ 15c7953320378b4265207b2393b3c38bea2b065df91f9cd501b3971153588a1c6837ac357a9a97a85ce814a62358a8ebb6734786d1e6405a138915403c8fbbcd              154 Release
+ 2a0107a037981ee27b7b6d3ebb8a1e74f212aaa1debe6d2c9be132a867023d530d58b9d8f296d3e65624e7895404dd1a6a5cd89759a56ad0e226d90457fece84              462 main/binary-amd64/Packages
+ d224feeab7c394a32b90f142933fb4816b4cb8575001e1a446a44c49a2b700f683bef8b4a34b5127e00b37c896898a379160a92b889fad6198d85d422eef5082              364 main/binary-amd64/Packages.gz

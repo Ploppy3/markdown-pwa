@@ -1,0 +1,15 @@
+Package: markdown-viewer
+Version: 0.1.0
+Architecture: amd64
+Maintainer: ploppy3
+Installed-Size: 6470
+Depends: libwebkit2gtk-4.1-0, libgtk-3-0
+Filename: pool/main/markdown-viewer_0.1.0_amd64.deb
+Size: 3170948
+MD5sum: f6eb574dfb4a737ae5c8bdf5affef0f7
+SHA1: 484d5266f90c9546f1fdc70ca44b53e35a6a4761
+SHA256: 2a6072aa17b65faf4e1f828aeffa3c1042a0777b5b304d07bc56f985014bbcf7
+Priority: optional
+Description: A fast Markdown viewer with Mermaid diagram support
+ (none)
+

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markdown Viewer — APT repository</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+         max-width: 760px; margin: 40px auto; padding: 0 20px; line-height: 1.6; }
+  h1 { margin-bottom: 0; }
+  p.sub { color: #888; margin-top: 4px; }
+  pre { background: #8881; padding: 14px 16px; border-radius: 8px; overflow-x: auto; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  a { color: #e94560; }
+</style>
+</head>
+<body>
+  <h1>Markdown Viewer</h1>
+  <p class="sub">APT repository for Debian/Ubuntu — install once, auto-update via <code>apt upgrade</code>.</p>
+
+  <h2>Install</h2>
+  <pre><code>sudo install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://ploppy3.github.io/markdown-pwa/markdown-viewer-archive-keyring.gpg \
+  | sudo tee /etc/apt/keyrings/markdown-viewer.gpg > /dev/null
+
+echo "deb [signed-by=/etc/apt/keyrings/markdown-viewer.gpg] https://ploppy3.github.io/markdown-pwa stable main" \
+  | sudo tee /etc/apt/sources.list.d/markdown-viewer.list
+
+sudo apt update
+sudo apt install markdown-viewer</code></pre>
+
+  <p>Other formats (Windows <code>.exe</code>/<code>.msi</code>, <code>.rpm</code>, AppImage) are on the
+     <a href="https://github.com/Ploppy3/markdown-pwa/releases">Releases page</a>.</p>
+</body>
+</html>

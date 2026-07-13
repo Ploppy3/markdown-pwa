@@ -2,8 +2,11 @@ name: release
 
 on:
   push:
+    branches:
+      - feat/tauri
     tags:
       - 'v*'
+  pull_request:
   workflow_dispatch:
 
 permissions:

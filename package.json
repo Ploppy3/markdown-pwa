@@ -1,12 +1,14 @@
 {
-  "name": "markdown-pwa",
-  "version": "1.0.0",
+  "name": "markdown-viewer",
+  "version": "0.1.0",
   "private": true,
-  "description": "A fast, offline-first Markdown editor PWA with Mermaid diagram support",
+  "description": "A fast Markdown viewer with Mermaid diagram support",
   "scripts": {
-    "dev": "browser-sync start --server --files '**/*' --port 3000 --no-open --no-notify --no-ghost-mode"
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build"
   },
   "devDependencies": {
-    "browser-sync": "^3.0.4"
+    "@tauri-apps/cli": "^2"
   }
 }

@@ -12,15 +12,45 @@ let renderVersion = 0;
 let currentMarkdown = null;
 let currentFilePath = null;
 
-// ── Init mermaid ────────────────────────────
+// ── Lazy-loaded mermaid ─────────────────────
+// mermaid is ~3 MB and pulls in d3/dagre, so it's loaded only when a document
+// actually contains a diagram — keeps RAM and startup low for plain markdown.
+let mermaidLoaded = false;
+let mermaidLoadingPromise = null;
+
+function loadMermaidScript() {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'vendor/mermaid.min.js';
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('failed to load mermaid.min.js'));
+    document.head.appendChild(s);
+  });
+}
+
+async function ensureMermaid() {
+  if (mermaidLoaded) return true;
+  if (!mermaidLoadingPromise) {
+    mermaidLoadingPromise = loadMermaidScript().then(() => {
+      initMermaid();
+      mermaidLoaded = true;
+    });
+  }
+  try {
+    await mermaidLoadingPromise;
+  } catch {
+    return false;
+  }
+  return mermaidLoaded;
+}
+
 function initMermaid() {
   const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose' });
 }
-initMermaid();
 
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-  initMermaid();
+  if (mermaidLoaded) initMermaid(); // re-theme only if mermaid is already loaded
   currentMarkdown ? render(currentMarkdown) : showLanding();
 });
 
@@ -29,11 +59,17 @@ function render(md) {
   preview.innerHTML = marked.parse(md, { breaks: true, gfm: true });
   renderVersion++;
   clearTimeout(mermaidTimeout);
-  mermaidTimeout = setTimeout(() => renderMermaid(renderVersion), 400);
+  // Only pay for mermaid when the document actually has a diagram.
+  if (preview.querySelector('pre code.language-mermaid')) {
+    mermaidTimeout = setTimeout(() => renderMermaid(renderVersion), 400);
+  }
 }
 
 async function renderMermaid(version) {
   const blocks = preview.querySelectorAll('pre code.language-mermaid');
+  if (blocks.length === 0) return;
+  if (!(await ensureMermaid())) return;   // load mermaid on demand
+  if (version !== renderVersion) return;  // a newer render superseded us during load
   for (let i = 0; i < blocks.length; i++) {
     if (version !== renderVersion) return;
     const code = blocks[i];
